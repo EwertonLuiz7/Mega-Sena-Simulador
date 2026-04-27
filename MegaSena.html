@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🍀 Mega Sena Simulador</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --verde: #00c04b;
+      --verde-dark: #009938;
+      --verde-neon: #39ff88;
+      --azul: #003d82;
+      --amarelo: #ffd700;
+      --bg: #060f1a;
+      --bg2: #0b1a2b;
+      --bg3: #0f2340;
+      --text: #e8f4f0;
+      --text-muted: #6a8fa8;
+      --card: #0d1f33;
+      --border: #1a3a55;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% 20%, rgba(0,192,75,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 90% 80%, rgba(0,61,130,0.12) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--verde-dark), var(--verde));
+      color: #fff;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      letter-spacing: 3px;
+      padding: 6px 18px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 8vw, 80px);
+      letter-spacing: 3px;
+      line-height: 1;
+      background: linear-gradient(135deg, #ffffff 0%, var(--verde-neon) 60%, var(--amarelo) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-top: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--bg3); }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--verde-dark), var(--verde));
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(0,192,75,0.25);
+    }
+
+    .tab-panel { display: none; animation: fadeUp 0.4s ease both; }
+    .tab-panel.active { display: block; }
+
+    /* CARD */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 1.5px;
+      color: var(--verde);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* CONTROLS */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    label { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+
+    input[type="number"], input[type="text"] {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      width: 80px;
+      transition: border 0.2s;
+      outline: none;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus {
+      border-color: var(--verde);
+      box-shadow: 0 0 0 3px rgba(0,192,75,0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--verde-dark), var(--verde));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0,192,75,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,192,75,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--verde); color: var(--verde); }
+
+    .btn-danger {
+      background: rgba(220,50,50,0.15);
+      color: #ff6b6b;
+      border: 1px solid rgba(220,50,50,0.25);
+    }
+    .btn-danger:hover { background: rgba(220,50,50,0.25); }
+
+    /* JOGO CARD */
+    .jogos-list { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+
+    .jogo-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: popIn 0.35s ease both;
+      transition: border-color 0.2s;
+    }
+
+    .jogo-item:hover { border-color: rgba(0,192,75,0.35); }
+
+    .jogo-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      color: var(--text-muted);
+      min-width: 36px;
+    }
+
+    .dezenas {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .dezena {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--verde-dark), var(--verde));
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0,192,75,0.25);
+      transition: transform 0.15s;
+    }
+
+    .dezena:hover { transform: scale(1.12); }
+
+    /* CONFERIR */
+    .dezena.acertou {
+      background: linear-gradient(135deg, #c0920a, var(--amarelo)) !important;
+      color: #1a0f00 !important;
+      box-shadow: 0 3px 14px rgba(255,215,0,0.45) !important;
+      animation: pulse 0.5s ease;
+    }
+
+    .dezena.errou {
+      background: var(--bg3) !important;
+      color: var(--text-muted) !important;
+      box-shadow: none !important;
+    }
+
+    .acertos-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(0,192,75,0.12);
+      color: var(--verde);
+      border: 1px solid rgba(0,192,75,0.25);
+      white-space: nowrap;
+    }
+
+    .acertos-badge.gold { background: rgba(255,215,0,0.12); color: var(--amarelo); border-color: rgba(255,215,0,0.3); }
+    .acertos-badge.silver { background: rgba(180,180,200,0.12); color: #c0c0c0; border-color: rgba(180,180,200,0.3); }
+
+    /* RESULTADO INPUT */
+    .resultado-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .resultado-grid input {
+      width: 100%;
+      text-align: center;
+      padding: 12px 6px;
+      font-size: 16px;
+    }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .stat-card:hover { border-color: var(--verde); transform: translateY(-2px); }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--verde);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* FREQUENCIA BAR */
+    .freq-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+    .freq-item {
+      display: grid;
+      grid-template-columns: 44px 1fr 36px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .freq-item .dez-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--verde);
+      text-align: center;
+    }
+
+    .freq-bar-wrap {
+      height: 8px;
+      background: var(--bg3);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .freq-bar {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--verde-dark), var(--verde-neon));
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .freq-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* EMPTY STATE */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty span { font-size: 40px; display: block; margin-bottom: 12px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 24px;
+      background: var(--verde-dark);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+      z-index: 999;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast.show { display: block; }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:none; } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(16px);  } to { opacity:1; transform:none; } }
+    @keyframes popIn    { from { opacity:0; transform:scale(0.94);       } to { opacity:1; transform:scale(1); } }
+    @keyframes pulse    { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+    @keyframes slideIn  { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:none; } }
+
+    @media (max-width: 600px) {
+      .controls { flex-direction: column; align-items: flex-start; }
+      .dezena { width: 38px; height: 38px; font-size: 12px; }
+      .resultado-grid { grid-template-columns: repeat(3, 1fr); }
+      .tab-btn span.label { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-badge">🍀 SIMULADOR OFICIAL</div>
+    <h1>MEGA SENA</h1>
+    <p>Gere jogos, confira resultados, exporte e analise estatísticas</p>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('gerar')">🎲 <span class="label">Gerar Jogos</span></button>
+    <button class="tab-btn" onclick="showTab('conferir')">🔍 <span class="label">Conferir</span></button>
+    <button class="tab-btn" onclick="showTab('stats')">📊 <span class="label">Estatísticas</span></button>
+    <button class="tab-btn" onclick="showTab('exportar')">💾 <span class="label">Exportar</span></button>
+  </div>
+
+  <!-- TAB: GERAR -->
+  <div class="tab-panel active" id="tab-gerar">
+    <div class="card">
+      <div class="card-title">🎲 Gerar Jogos Aleatórios</div>
+      <div class="controls">
+        <label for="qtd">Quantidade:</label>
+        <input type="number" id="qtd" value="1" min="1" max="20"/>
+        <button class="btn btn-primary" onclick="gerarJogos()">✨ Gerar Jogos</button>
+        <button class="btn btn-danger" onclick="limparJogos()">🗑 Limpar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎟 Meus Jogos <span id="contador" style="font-size:14px;color:var(--text-muted);font-family:'DM Sans'"></span></div>
+      <div class="jogos-list" id="jogos-list">
+        <div class="empty"><span>🎲</span>Nenhum jogo gerado ainda.<br>Clique em "Gerar Jogos" para começar!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: CONFERIR -->
+  <div class="tab-panel" id="tab-conferir">
+    <div class="card">
+      <div class="card-title">🔍 Resultado do Sorteio</div>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">Digite as 6 dezenas sorteadas pela Mega Sena:</p>
+      <div class="resultado-grid" id="resultado-inputs">
+        <input type="number" class="res-input" min="1" max="60" placeholder="00"/>
+        <input type="number" class="res-input" min="1" max="60" placeholder="00"/>
+        <input type="number" class="res-input" min="1" max="60" placeholder="00"/>
+        <input type="number" class="res-input" min="1" max="60" placeholder="00"/>
+        <input type="number" class="res-input" min="1" max="60" placeholder="00"/>
+        <input type="number" class="res-input" min="1" max="60" placeholder="00"/>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="conferirJogos()">🔍 Conferir Jogos</button>
+        <button class="btn btn-secondary" onclick="limparConferencia()">↩ Limpar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Resultado da Conferência</div>
+      <div class="jogos-list" id="jogos-conferencia">
+        <div class="empty"><span>🔍</span>Gere jogos na aba anterior e<br>confira o resultado aqui!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ESTATÍSTICAS -->
+  <div class="tab-panel" id="tab-stats">
+    <div class="card">
+      <div class="card-title">📊 Estatísticas Gerais</div>
+      <div class="stats-grid" id="stats-gerais">
+        <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label">Jogos Gerados</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-dezenas">0</div><div class="stat-label">Dezenas Sorteadas</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-mais">—</div><div class="stat-label">Dezena Mais Freq.</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-menos">—</div><div class="stat-label">Dezena Menos Freq.</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-media">—</div><div class="stat-label">Média das Dezenas</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 Frequência das Dezenas (Top 20)</div>
+      <div class="freq-list" id="freq-list">
+        <div class="empty"><span>📊</span>Gere jogos para ver as estatísticas!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: EXPORTAR -->
+  <div class="tab-panel" id="tab-exportar">
+    <div class="card">
+      <div class="card-title">💾 Exportar Jogos</div>
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;">Exporte seus jogos nos formatos disponíveis:</p>
+      <div class="actions-row">
+        <button class="btn btn-primary" onclick="exportarTXT()">📄 Exportar TXT</button>
+        <button class="btn btn-secondary" onclick="exportarCSV()">📊 Exportar CSV</button>
+        <button class="btn btn-secondary" onclick="exportarJSON()">🗂 Exportar JSON</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">👁 Pré-visualização</div>
+      <pre id="preview" style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-muted);line-height:1.8;max-height:320px;overflow-y:auto;white-space:pre-wrap;">
+Nenhum jogo para exportar ainda.
+Gere jogos na aba "Gerar Jogos" primeiro.
+      </pre>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  let jogos = [];
+
+  /* ---- UTILS ---- */
+  function rand(a, b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+  function gerarUmJogo(){
+    const set = new Set();
+    while(set.size < 6) set.add(rand(1,60));
+    return [...set].sort((a,b)=>a-b);
+  }
+
+  function fmt(n){ return String(n).padStart(2,'0'); }
+
+  function toast(msg, dur=2600){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), dur);
+  }
+
+  /* ---- TABS ---- */
+  function showTab(id){
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    event.currentTarget.classList.add('active');
+    if(id==='stats') renderStats();
+    if(id==='exportar') renderPreview();
+    if(id==='conferir') renderConferencia();
+  }
+
+  /* ---- GERAR ---- */
+  function gerarJogos(){
+    const qtd = Math.min(20, Math.max(1, parseInt(document.getElementById('qtd').value)||1));
+    for(let i=0;i<qtd;i++) jogos.push(gerarUmJogo());
+    renderJogos();
+    toast(`✅ ${qtd} jogo(s) gerado(s)!`);
+  }
+
+  function limparJogos(){
+    jogos = [];
+    renderJogos();
+    renderConferencia();
+    toast('🗑 Jogos apagados!');
+  }
+
+  function renderJogos(){
+    const el = document.getElementById('jogos-list');
+    const cnt = document.getElementById('contador');
+    if(!jogos.length){
+      el.innerHTML = `<div class="empty"><span>🎲</span>Nenhum jogo gerado ainda.<br>Clique em "Gerar Jogos" para começar!</div>`;
+      cnt.textContent = '';
+      return;
+    }
+    cnt.textContent = `(${jogos.length} jogo${jogos.length>1?'s':''})`;
+    el.innerHTML = jogos.map((j,i)=>`
+      <div class="jogo-item" style="animation-delay:${i*0.04}s">
+        <div class="jogo-num">#${String(i+1).padStart(2,'0')}</div>
+        <div class="dezenas">${j.map(d=>`<div class="dezena">${fmt(d)}</div>`).join('')}</div>
+        <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="removerJogo(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function removerJogo(i){
+    jogos.splice(i,1);
+    renderJogos();
+    toast('🗑 Jogo removido!');
+  }
+
+  /* ---- CONFERIR ---- */
+  function getResultado(){
+    const inputs = document.querySelectorAll('.res-input');
+    const vals = [...inputs].map(i=>parseInt(i.value)).filter(v=>!isNaN(v)&&v>=1&&v<=60);
+    return [...new Set(vals)].sort((a,b)=>a-b);
+  }
+
+  function conferirJogos(){
+    const resultado = getResultado();
+    if(resultado.length!==6){ toast('⚠️ Digite exatamente 6 dezenas válidas (1–60)!', 3000); return; }
+    if(!jogos.length){ toast('⚠️ Nenhum jogo para conferir!', 2500); return; }
+    renderConferencia(resultado);
+    toast('🔍 Conferência concluída!');
+  }
+
+  function renderConferencia(resultado){
+    const el = document.getElementById('jogos-conferencia');
+    if(!jogos.length){
+      el.innerHTML = `<div class="empty"><span>🔍</span>Gere jogos na aba anterior e<br>confira o resultado aqui!</div>`;
+      return;
+    }
+    if(!resultado || !resultado.length){
+      el.innerHTML = jogos.map((j,i)=>`
+        <div class="jogo-item" style="animation-delay:${i*0.04}s">
+          <div class="jogo-num">#${String(i+1).padStart(2,'0')}</div>
+          <div class="dezenas">${j.map(d=>`<div class="dezena">${fmt(d)}</div>`).join('')}</div>
+        </div>
+      `).join('');
+      return;
+    }
+    el.innerHTML = jogos.map((j,i)=>{
+      const acertos = j.filter(d=>resultado.includes(d)).length;
+      let badgeClass = '';
+      let premio = '';
+      if(acertos===6){ badgeClass='gold'; premio='🏆 SENA!'; }
+      else if(acertos===5){ badgeClass='gold'; premio='🥇 Quina!'; }
+      else if(acertos===4){ badgeClass='silver'; premio='🥈 Quadra!'; }
+      else if(acertos===3){ premio='✅ 3 acertos'; }
+      return `
+        <div class="jogo-item" style="animation-delay:${i*0.04}s">
+          <div class="jogo-num">#${String(i+1).padStart(2,'0')}</div>
+          <div class="dezenas">${j.map(d=>`<div class="dezena ${resultado.includes(d)?'acertou':'errou'}">${fmt(d)}</div>`).join('')}</div>
+          <div class="acertos-badge ${badgeClass}">${premio || acertos+' acerto'+(acertos!==1?'s':'')}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function limparConferencia(){
+    document.querySelectorAll('.res-input').forEach(i=>i.value='');
+    renderConferencia();
+  }
+
+  /* ---- STATS ---- */
+  function renderStats(){
+    const freq = {};
+    for(let j of jogos) for(let d of j) freq[d]=(freq[d]||0)+1;
+    const keys = Object.keys(freq).map(Number).sort((a,b)=>freq[b]-freq[a]);
+
+    document.getElementById('s-total').textContent = jogos.length;
+    document.getElementById('s-dezenas').textContent = jogos.length*6;
+
+    if(!keys.length){
+      document.getElementById('s-mais').textContent='—';
+      document.getElementById('s-menos').textContent='—';
+      document.getElementById('s-media').textContent='—';
+      document.getElementById('freq-list').innerHTML=`<div class="empty"><span>📊</span>Gere jogos para ver as estatísticas!</div>`;
+      return;
+    }
+
+    const sortedByFreq = [...keys].sort((a,b)=>freq[b]-freq[a]);
+    const sortedByFreqAsc = [...keys].sort((a,b)=>freq[a]-freq[b]);
+    document.getElementById('s-mais').textContent = fmt(sortedByFreq[0]);
+    document.getElementById('s-menos').textContent = fmt(sortedByFreqAsc[0]);
+
+    const allDezenas = jogos.flat();
+    const media = (allDezenas.reduce((a,b)=>a+b,0)/allDezenas.length).toFixed(1);
+    document.getElementById('s-media').textContent = media;
+
+    const top20 = sortedByFreq.slice(0,20);
+    const maxFreq = freq[top20[0]];
+    const fl = document.getElementById('freq-list');
+    fl.innerHTML = top20.map((d,i)=>`
+      <div class="freq-item" style="animation:fadeUp 0.4s ${i*0.03}s ease both">
+        <div class="dez-label">${fmt(d)}</div>
+        <div class="freq-bar-wrap"><div class="freq-bar" style="width:${(freq[d]/maxFreq*100).toFixed(1)}%"></div></div>
+        <div class="freq-count">${freq[d]}x</div>
+      </div>
+    `).join('');
+  }
+
+  /* ---- EXPORTAR ---- */
+  function renderPreview(){
+    const pre = document.getElementById('preview');
+    if(!jogos.length){ pre.textContent='Nenhum jogo para exportar ainda.\nGere jogos na aba "Gerar Jogos" primeiro.'; return; }
+    pre.textContent = jogos.map((j,i)=>`Jogo ${String(i+1).padStart(2,'0')}: ${j.map(fmt).join(' - ')}`).join('\n');
+  }
+
+  function exportarTXT(){
+    if(!jogos.length){ toast('⚠️ Nenhum jogo para exportar!'); return; }
+    const header = `MEGA SENA - Jogos Gerados\nData: ${new Date().toLocaleString('pt-BR')}\n${'='.repeat(40)}\n\n`;
+    const content = jogos.map((j,i)=>`Jogo ${String(i+1).padStart(2,'0')}: ${j.map(fmt).join(' - ')}`).join('\n');
+    const footer = `\n\n${'='.repeat(40)}\nTotal: ${jogos.length} jogo(s) | Boa sorte! 🍀`;
+    baixar('mega_sena_jogos.txt', header+content+footer, 'text/plain');
+    toast('📄 TXT exportado!');
+  }
+
+  function exportarCSV(){
+    if(!jogos.length){ toast('⚠️ Nenhum jogo para exportar!'); return; }
+    const header = 'Jogo,D1,D2,D3,D4,D5,D6\n';
+    const rows = jogos.map((j,i)=>`${i+1},${j.join(',')}`).join('\n');
+    baixar('mega_sena_jogos.csv', header+rows, 'text/csv');
+    toast('📊 CSV exportado!');
+  }
+
+  function exportarJSON(){
+    if(!jogos.length){ toast('⚠️ Nenhum jogo para exportar!'); return; }
+    const data = {
+      geradoEm: new Date().toISOString(),
+      totalJogos: jogos.length,
+      jogos: jogos.map((j,i)=>({numero: i+1, dezenas: j}))
+    };
+    baixar('mega_sena_jogos.json', JSON.stringify(data, null, 2), 'application/json');
+    toast('🗂 JSON exportado!');
+  }
+
+  function baixar(nome, conteudo, tipo){
+    const blob = new Blob([conteudo],{type:tipo});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download=nome; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ---- INIT ---- */
+  renderJogos();
+</script>
+</body>
+</html>
